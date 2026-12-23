@@ -310,6 +310,31 @@ def test_words_inside_camel_case_names_are_found():
         assert results.keys[0] == "camel" and results.scores[0] > 0, query
 
 
+@pytest.mark.parametrize("method", ["tfidf", "hybrid"])
+@pytest.mark.parametrize("query", ["github", "GitHub", "GITHUB", "git hub"])
+def test_a_camel_case_name_is_found_in_any_case(query, method):
+    docs = {"git": "Push the code to GitHub", "py": "import NumPy", "tea": "Hot tea"}
+    kwargs = {"embed": toy_embed} if method == "hybrid" else {}
+    results = grub.grub(docs, query, method=method, **kwargs)
+    assert results.keys[0] == "git" and results.scores[0] > 0
+
+
+def test_other_analyzers_still_get_lower_case_text():
+    from grub.backends import TfidfBackend
+
+    backend = TfidfBackend(analyzer="char", ngram_range=(3, 3))
+    assert backend.index(["Hello World", "tea"]).scores("HELLO")[0] > 0
+
+
+def test_the_objects_of_a_module_of_one_file():
+    import grub.util
+    from grub.pycode import pyobj_semantics_dict
+
+    semantics = pyobj_semantics_dict(grub.util)  # keyed by (file, line)
+    assert grub.util.__file__ in {filepath for filepath, _ in semantics}
+    assert any("clamp_n" in text for text in semantics.values())
+
+
 def test_a_tokenizer_of_your_own_still_gets_lower_case_text():
     results = grub.grub({"a": "Alpha", "b": "Beta"}, "ALPHA", tokenizer=str.split)
     assert results.keys[0] == "a" and results.scores[0] > 0

@@ -14,7 +14,7 @@ from sklearn.neighbors import NearestNeighbors
 from sklearn.utils.validation import check_is_fitted
 
 from py2store import LocalTextStore, cached_keys, lazyprop, KvReader
-from py2store import add_ipython_key_completions
+from py2store import add_ipython_key_completions, filt_iter
 
 from grub.util import clamp_n
 
@@ -46,8 +46,9 @@ def get_py_files_store(spec):
     """
     if ismodule(spec):
         folder, filename = os.path.split(spec.__file__)
-        if not hasattr(spec, "__path__") and filename.endswith(".py"):
-            return {filename: LocalTextStore(os.path.join(folder, "{}.py"))[filename]}
+        if filename.endswith(".py") and filename != "__init__.py":
+            store = LocalTextStore(os.path.join(folder, "{}.py"), max_levels=0)
+            return filt_iter(store, filt={filename})
         spec = folder
     if isinstance(spec, str):
         if spec.endswith(".py"):
@@ -84,11 +85,31 @@ def camelcase_and_underscore_tokenizer(string):
     return list(map(str.lower, camelcase_p.findall(string)))
 
 
+_name_p = re.compile(r"[A-Za-z]+|\d+")
+
+
+def _words_and_names(string):
+    """The words of ``string``, and each camelCase name whole after its words.
+
+    A name is so found by a word in it, and by the name typed in any case.
+
+    >>> print(*_words_and_names('push get_file and getUserName to GitHub'))
+    push get file and get user name getusername to git hub github
+    """
+    tokens = []
+    for name in _name_p.findall(string):
+        words = camelcase_and_underscore_tokenizer(name)
+        tokens += words if len(words) == 1 else [*words, name.lower()]
+    return tokens
+
+
 def _tfidf_vectorizer(tokenizer=camelcase_and_underscore_tokenizer, **kwargs):
     """A ``TfidfVectorizer`` that splits documents and queries with ``tokenizer``."""
     if tokenizer is camelcase_and_underscore_tokenizer:
-        # It splits on the case, and lowers the words itself.
-        kwargs.setdefault("lowercase", False)
+        tokenizer = _words_and_names
+        if kwargs.get("analyzer", "word") == "word":
+            # It needs the case to split on, and lowers the words itself.
+            kwargs.setdefault("lowercase", False)
     return TfidfVectorizer(tokenizer=tokenizer, token_pattern=None, **kwargs)
 
 
