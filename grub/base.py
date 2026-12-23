@@ -105,11 +105,15 @@ def _words_and_names(string):
 
 def _tfidf_vectorizer(tokenizer=camelcase_and_underscore_tokenizer, **kwargs):
     """A ``TfidfVectorizer`` that splits documents and queries with ``tokenizer``."""
-    if tokenizer is camelcase_and_underscore_tokenizer:
+    if (
+        tokenizer is camelcase_and_underscore_tokenizer
+        and kwargs.get("analyzer", "word") == "word"
+        and kwargs.get("ngram_range", (1, 1)) == (1, 1)
+    ):
+        # In n-grams, a name next to its own words would come between a phrase's words.
         tokenizer = _words_and_names
-        if kwargs.get("analyzer", "word") == "word":
-            # It needs the case to split on, and lowers the words itself.
-            kwargs.setdefault("lowercase", False)
+        # It needs the case to split on, and lowers the words itself.
+        kwargs.setdefault("lowercase", False)
     return TfidfVectorizer(tokenizer=tokenizer, token_pattern=None, **kwargs)
 
 
@@ -119,11 +123,13 @@ def _query_vector(vectorizer, query):
     Its words alone (``content`` and ``type`` of ``ContentType``) are common ones, and would
     outweigh the name. A name that no document has is searched by its words.
     """
-    if vectorizer.tokenizer is _words_and_names and isinstance(query, str):
+    is_ours = getattr(vectorizer, "tokenizer", None) is _words_and_names
+    if is_ours and isinstance(query, str):
+        vocabulary = getattr(vectorizer, "vocabulary_", ())  # none before it is fit
 
         def as_indexed(match):
             name = match[0].lower()
-            return name if name in vectorizer.vocabulary_ else match[0]
+            return name if name in vocabulary else match[0]
 
         query = _name_p.sub(as_indexed, query)
     return vectorizer.transform([query])

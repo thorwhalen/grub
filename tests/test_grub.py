@@ -323,11 +323,11 @@ def _search_store(docs):
     return grub.SearchStore(docs, n_neighbors=len(docs))
 
 
-def _text_files_searcher(docs):
+def _text_files_searcher(docs, **kwargs):
     from grub.base import NearestNeighbors, TextFilesSearcher
 
     knn = NearestNeighbors(n_neighbors=len(docs), metric="cosine")
-    return TextFilesSearcher(docs, knn=knn)
+    return TextFilesSearcher(docs, knn=knn, **kwargs)
 
 
 def _ranked(docs):
@@ -351,6 +351,37 @@ def test_other_analyzers_still_get_lower_case_text():
 
     backend = TfidfBackend(analyzer="char", ngram_range=(3, 3))
     assert backend.index(["Hello World", "tea"]).scores("HELLO")[0] > 0
+
+
+@pytest.mark.parametrize(
+    "kwargs, query",
+    [
+        ({"analyzer": str.split}, "GitHub"),
+        ({"analyzer": "char", "ngram_range": (3, 6), "lowercase": False}, "GitHub"),
+        ({"ngram_range": (2, 2)}, "to github"),
+        ({"ngram_range": (1, 2)}, "to github"),
+    ],
+)
+def test_the_options_of_the_vectorizer_keep_their_meaning(kwargs, query):
+    from grub.backends import TfidfBackend
+
+    backend = TfidfBackend(**kwargs).index(["push to GitHub now", "a github b"])
+    scores = backend.scores(query)
+    assert scores[0] > scores[1]
+
+
+def test_a_vectorizer_of_your_own_needs_no_tokenizer():
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    class Vectorizer:
+        def __init__(self):
+            self._vectorizer = TfidfVectorizer()
+            self.fit = self._vectorizer.fit
+            self.fit_transform = self._vectorizer.fit_transform
+            self.transform = self._vectorizer.transform
+
+    searcher = _text_files_searcher({"a": "one two", "b": "three"}, tfidf=Vectorizer())
+    assert searcher("three")[0] == "b"
 
 
 def test_the_objects_of_a_module_of_one_file():
