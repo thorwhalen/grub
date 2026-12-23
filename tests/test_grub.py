@@ -1,5 +1,6 @@
 """Tests for grub's modern search API."""
 
+import re
 import numpy as np
 import pytest
 
@@ -292,3 +293,154 @@ def test_legacy_grubber_still_works():
     store = {f"d{i}": f"document number {i} about topic {i}" for i in range(5)}
     searcher = grubber(store, n=3)
     assert len(searcher("topic 2")) == 3
+
+
+# -- code: names, modules, small stores --------------------------------------
+
+CODE = {
+    "camel": "def getUserName(): pass",
+    "snake": "def set_file_path(): pass",
+    "other": "import os",
+}
+
+
+def test_words_inside_camel_case_names_are_found():
+    for query in ("user name", "userName", "user_name"):
+        results = grub.grub(CODE, query)
+        assert results.keys[0] == "camel" and results.scores[0] > 0, query
+
+
+@pytest.mark.parametrize("method", ["tfidf", "hybrid"])
+@pytest.mark.parametrize("query", ["github", "GitHub", "GITHUB", "git hub"])
+def test_a_camel_case_name_is_found_in_any_case(query, method):
+    docs = {"git": "Push the code to GitHub", "py": "import NumPy", "tea": "Hot tea"}
+    kwargs = {"embed": toy_embed} if method == "hybrid" else {}
+    results = grub.grub(docs, query, method=method, **kwargs)
+    assert results.keys[0] == "git" and results.scores[0] > 0
+
+
+def _search_store(docs):
+    return grub.SearchStore(docs, n_neighbors=len(docs))
+
+
+def _text_files_searcher(docs, **kwargs):
+    from grub.base import NearestNeighbors, TextFilesSearcher
+
+    knn = NearestNeighbors(n_neighbors=len(docs), metric="cosine")
+    return TextFilesSearcher(docs, knn=knn, **kwargs)
+
+
+def _ranked(docs):
+    return lambda query: grub.grub(docs, query).keys
+
+
+@pytest.mark.parametrize("searcher", [_search_store, _text_files_searcher, _ranked])
+def test_a_name_comes_before_the_words_it_is_made_of(searcher):
+    docs = {
+        "words": "the type of the content, the content of a type, type and content",
+        "name": "a class ContentType with a value, a header, a parser, and many methods",
+        "other": "nothing of the kind",
+    }
+    search = searcher(docs)
+    assert search("ContentType")[0] == search("contenttype")[0] == "name"
+    assert search("TypeContent")[0] == "words"  # no document has this name
+
+
+def test_other_analyzers_still_get_lower_case_text():
+    from grub.backends import TfidfBackend
+
+    backend = TfidfBackend(analyzer="char", ngram_range=(3, 3))
+    assert backend.index(["Hello World", "tea"]).scores("HELLO")[0] > 0
+
+
+@pytest.mark.parametrize(
+    "kwargs, query",
+    [
+        ({"analyzer": str.split}, "GitHub"),
+        ({"analyzer": "char", "ngram_range": (3, 6), "lowercase": False}, "GitHub"),
+        ({"ngram_range": (2, 2)}, "to github"),
+        ({"ngram_range": (1, 2)}, "to github"),
+    ],
+)
+def test_the_options_of_the_vectorizer_keep_their_meaning(kwargs, query):
+    from grub.backends import TfidfBackend
+
+    backend = TfidfBackend(**kwargs).index(["push to GitHub now", "a github b"])
+    scores = backend.scores(query)
+    assert scores[0] > scores[1]
+
+
+def test_a_vectorizer_of_your_own_needs_no_tokenizer():
+    from sklearn.feature_extraction.text import TfidfVectorizer
+
+    class Vectorizer:
+        def __init__(self):
+            self._vectorizer = TfidfVectorizer()
+            self.fit = self._vectorizer.fit
+            self.fit_transform = self._vectorizer.fit_transform
+            self.transform = self._vectorizer.transform
+
+    searcher = _text_files_searcher({"a": "one two", "b": "three"}, tfidf=Vectorizer())
+    assert searcher("three")[0] == "b"
+
+
+def test_the_objects_of_a_module_of_one_file():
+    import grub.util
+    from grub.pycode import pyobj_semantics_dict
+
+    semantics = pyobj_semantics_dict(grub.util)  # keyed by (file, line)
+    assert grub.util.__file__ in {filepath for filepath, _ in semantics}
+    assert any("clamp_n" in text for text in semantics.values())
+
+
+def test_a_tokenizer_of_your_own_still_gets_lower_case_text():
+    results = grub.grub({"a": "Alpha", "b": "Beta"}, "ALPHA", tokenizer=str.split)
+    assert results.keys[0] == "a" and results.scores[0] > 0
+
+
+def test_a_module_of_one_file_is_that_file():
+    import json
+    import json.decoder
+
+    from grub import CodeSearcher
+
+    assert list(to_store(json.decoder)) == ["decoder.py"]
+    assert "class JSONDecoder" in to_store(json.decoder)["decoder.py"]
+    assert {"decoder.py", "encoder.py"} <= set(to_store(json))
+    assert list(CodeSearcher(json.decoder)("decode")) == ["decoder.py"]
+
+
+@pytest.mark.parametrize("name", ["SearchStore", "TextFilesSearcher", "CodeSearcher"])
+def test_legacy_searchers_split_names_into_words(name):
+    searcher = getattr(grub, name)(CODE)
+    assert searcher("user name")[0] == "camel"
+    assert searcher("filePath")[0] == "snake"
+
+
+def test_legacy_grub_function_searches_by_word():
+    from grub import base
+
+    assert base.grub(CODE, "file path", n=1)[0] == "snake"
+
+
+@pytest.mark.parametrize("pattern", [r"[a-z]+", re.compile(r"[a-z]+")])
+def test_legacy_searchers_take_a_token_pattern(pattern):
+    from grub import TextFilesSearcher
+
+    searcher = TextFilesSearcher(CODE, tfidf=pattern)
+    assert searcher("import")[0] == "other"
+    assert "getusername" in searcher.tfidf.vocabulary_
+
+
+@pytest.mark.parametrize("name", ["SearchStore", "TextFilesSearcher", "CodeSearcher"])
+def test_legacy_searchers_return_what_a_small_store_holds(name):
+    searcher = getattr(grub, name)(CODE)
+    assert searcher.n_neighbors == 10
+    assert sorted(searcher("path")) == sorted(CODE)
+
+
+def test_a_restored_search_store_returns_what_a_small_store_holds():
+    import pickle
+
+    searcher = pickle.loads(pickle.dumps(grub.SearchStore(CODE)))
+    assert sorted(searcher("path")) == sorted(CODE)

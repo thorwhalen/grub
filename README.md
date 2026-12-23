@@ -80,7 +80,7 @@ results = grub("./docs", "how to deploy")  # ...or search in one call
 ```python
 grub("./docs")  # a folder of files
 grub("src/**/*.py")  # a glob
-grub(some_module)  # a Python package's source
+grub(some_module)  # a Python package's source, or a module's one file
 grub("https://example.com/guide")  # a web page (HTML stripped to text)
 grub({"intro": "...", "faq": "..."})  # a dict of documents
 grub(["first doc", "second doc"])  # a list of strings

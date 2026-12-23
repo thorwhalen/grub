@@ -22,7 +22,11 @@ from __future__ import annotations
 
 import numpy as np
 
-from grub.base import camelcase_and_underscore_tokenizer
+from grub.base import (
+    _query_vector,
+    _tfidf_vectorizer,
+    camelcase_and_underscore_tokenizer,
+)
 from grub.util import clamp_n
 
 __all__ = [
@@ -76,9 +80,7 @@ class TfidfBackend(Backend):
         self.tokenizer = tokenizer
         self._tfidf_kwargs = tfidf_kwargs
         if tokenizer is not None:
-            self.vectorizer = TfidfVectorizer(
-                tokenizer=tokenizer, token_pattern=None, **tfidf_kwargs
-            )
+            self.vectorizer = _tfidf_vectorizer(tokenizer, **tfidf_kwargs)
         else:
             self.vectorizer = TfidfVectorizer(**tfidf_kwargs)
         self._matrix = None
@@ -90,7 +92,7 @@ class TfidfBackend(Backend):
     def scores(self, query):
         if self._matrix is None:
             raise RuntimeError("TfidfBackend.index() must be called before scores().")
-        query_vec = self.vectorizer.transform([str(query)])
+        query_vec = _query_vector(self.vectorizer, str(query))
         # tf-idf rows are L2-normalised, so the dot product is the cosine.
         return np.asarray(self._matrix.dot(query_vec.T).todense()).ravel()
 
