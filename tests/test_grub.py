@@ -319,6 +319,33 @@ def test_a_camel_case_name_is_found_in_any_case(query, method):
     assert results.keys[0] == "git" and results.scores[0] > 0
 
 
+def _search_store(docs):
+    return grub.SearchStore(docs, n_neighbors=len(docs))
+
+
+def _text_files_searcher(docs):
+    from grub.base import NearestNeighbors, TextFilesSearcher
+
+    knn = NearestNeighbors(n_neighbors=len(docs), metric="cosine")
+    return TextFilesSearcher(docs, knn=knn)
+
+
+def _ranked(docs):
+    return lambda query: grub.grub(docs, query).keys
+
+
+@pytest.mark.parametrize("searcher", [_search_store, _text_files_searcher, _ranked])
+def test_a_name_comes_before_the_words_it_is_made_of(searcher):
+    docs = {
+        "words": "the type of the content, the content of a type, type and content",
+        "name": "a class ContentType with a value, a header, a parser, and many methods",
+        "other": "nothing of the kind",
+    }
+    search = searcher(docs)
+    assert search("ContentType")[0] == search("contenttype")[0] == "name"
+    assert search("TypeContent")[0] == "words"  # no document has this name
+
+
 def test_other_analyzers_still_get_lower_case_text():
     from grub.backends import TfidfBackend
 

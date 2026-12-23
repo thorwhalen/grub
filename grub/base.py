@@ -113,6 +113,22 @@ def _tfidf_vectorizer(tokenizer=camelcase_and_underscore_tokenizer, **kwargs):
     return TfidfVectorizer(tokenizer=tokenizer, token_pattern=None, **kwargs)
 
 
+def _query_vector(vectorizer, query):
+    """The vector of ``query``, in which a name that the documents have is kept whole.
+
+    Its words alone (``content`` and ``type`` of ``ContentType``) are common ones, and would
+    outweigh the name. A name that no document has is searched by its words.
+    """
+    if vectorizer.tokenizer is _words_and_names and isinstance(query, str):
+
+        def as_indexed(match):
+            name = match[0].lower()
+            return name if name in vectorizer.vocabulary_ else match[0]
+
+        query = _name_p.sub(as_indexed, query)
+    return vectorizer.transform([query])
+
+
 def _nearest(knn, fv):
     """``(scores, indices)`` of the documents nearest to ``fv``, at most as many as fitted."""
     n = clamp_n(knn.n_neighbors, knn.n_samples_fit_)
@@ -207,7 +223,7 @@ class SearchStore(StoreMixin):
             setattr(self, attr, d[attr])
 
     def __call__(self, query):
-        _, idx = _nearest(self.knn, self.tfidf.transform([query]))
+        _, idx = _nearest(self.knn, _query_vector(self.tfidf, query))
         return self.keys_array[idx]
 
     def __getitem__(self, k):
@@ -305,7 +321,7 @@ class TfidfKnnSearcher(SearchStoreMixin, TfidfKnnFitMixin):
     def __call__(self, query):
         if not self.is_fit():
             self.fit()
-        _, idx = _nearest(self.knn, self.tfidf.transform([query]))
+        _, idx = _nearest(self.knn, _query_vector(self.tfidf, query))
         # # equivalently:
         # fv = self.query_to_fv(query)
         # idx, scores = self.fv_to_idx_and_score(fv)
@@ -315,7 +331,7 @@ class TfidfKnnSearcher(SearchStoreMixin, TfidfKnnFitMixin):
         self.tfidf.transform(docs)
 
     def query_to_fv(self, query):
-        return self.tfidf.transform([query])[0]
+        return _query_vector(self.tfidf, query)[0]
 
     def fv_to_idx_and_scores(self, fv):
         scores, idx = _nearest(self.knn, [fv])
