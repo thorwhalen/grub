@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from grub.base import camelcase_and_underscore_tokenizer
+from grub.base import _tfidf_vectorizer, camelcase_and_underscore_tokenizer
 from grub.util import clamp_n
 
 __all__ = [
@@ -76,9 +76,7 @@ class TfidfBackend(Backend):
         self.tokenizer = tokenizer
         self._tfidf_kwargs = tfidf_kwargs
         if tokenizer is not None:
-            self.vectorizer = TfidfVectorizer(
-                tokenizer=tokenizer, token_pattern=None, **tfidf_kwargs
-            )
+            self.vectorizer = _tfidf_vectorizer(tokenizer, **tfidf_kwargs)
         else:
             self.vectorizer = TfidfVectorizer(**tfidf_kwargs)
         self._matrix = None

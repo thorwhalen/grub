@@ -16,6 +16,8 @@ from sklearn.utils.validation import check_is_fitted
 from py2store import LocalTextStore, cached_keys, lazyprop, KvReader
 from py2store import add_ipython_key_completions
 
+from grub.util import clamp_n
+
 
 def grub(search_store, query, n=10):
     search_store = get_py_files_store(search_store)
@@ -32,8 +34,21 @@ def grubber(search_store: Mapping, n=10):
 
 
 def get_py_files_store(spec):
+    """The ``.py`` files of a package, of a folder, or the one file of a module.
+
+    Keys are file paths relative to the folder.
+
+    >>> import grub, grub.util
+    >>> list(get_py_files_store(grub.util))
+    ['util.py']
+    >>> {'base.py', 'util.py'} <= set(get_py_files_store(grub))
+    True
+    """
     if ismodule(spec):
-        spec = os.path.dirname(spec.__file__)
+        folder, filename = os.path.split(spec.__file__)
+        if not hasattr(spec, "__path__") and filename.endswith(".py"):
+            return {filename: LocalTextStore(os.path.join(folder, "{}.py"))[filename]}
+        spec = folder
     if isinstance(spec, str):
         if spec.endswith(".py"):
             if spec.endswith("__init__.py"):
@@ -67,6 +82,21 @@ def camelcase_and_underscore_tokenizer(string):
     there is something i wanted to show
     """
     return list(map(str.lower, camelcase_p.findall(string)))
+
+
+def _tfidf_vectorizer(tokenizer=camelcase_and_underscore_tokenizer, **kwargs):
+    """A ``TfidfVectorizer`` that splits documents and queries with ``tokenizer``."""
+    if tokenizer is camelcase_and_underscore_tokenizer:
+        # It splits on the case, and lowers the words itself.
+        kwargs.setdefault("lowercase", False)
+    return TfidfVectorizer(tokenizer=tokenizer, token_pattern=None, **kwargs)
+
+
+def _nearest(knn, fv):
+    """``(scores, indices)`` of the documents nearest to ``fv``, at most as many as fitted."""
+    n = clamp_n(knn.n_neighbors, knn.n_samples_fit_)
+    (scores, *_), (idx, *_) = knn.kneighbors(fv, n_neighbors=n)
+    return scores, idx
 
 
 class SearchStoreMixin(KvReader):
@@ -137,7 +167,7 @@ class SearchStore(StoreMixin):
             store = LocalTextStore(store)
         self.store = store
 
-        self.tfidf = TfidfVectorizer(tokenizer=tokenizer, token_pattern=None)
+        self.tfidf = _tfidf_vectorizer(tokenizer)
         self.tfidf.fit(raw_documents=self.store.values())
 
         self.keys_array = np.array(list(self.store), dtype=object)
@@ -156,7 +186,7 @@ class SearchStore(StoreMixin):
             setattr(self, attr, d[attr])
 
     def __call__(self, query):
-        (score, *_), (idx, *_) = self.knn.kneighbors(self.tfidf.transform([query]))
+        _, idx = _nearest(self.knn, self.tfidf.transform([query]))
         return self.keys_array[idx]
 
     def __getitem__(self, k):
@@ -254,7 +284,7 @@ class TfidfKnnSearcher(SearchStoreMixin, TfidfKnnFitMixin):
     def __call__(self, query):
         if not self.is_fit():
             self.fit()
-        (_, *_), (idx, *_) = self.knn.kneighbors(self.tfidf.transform([query]))
+        _, idx = _nearest(self.knn, self.tfidf.transform([query]))
         # # equivalently:
         # fv = self.query_to_fv(query)
         # idx, scores = self.fv_to_idx_and_score(fv)
@@ -267,7 +297,7 @@ class TfidfKnnSearcher(SearchStoreMixin, TfidfKnnFitMixin):
         return self.tfidf.transform([query])[0]
 
     def fv_to_idx_and_scores(self, fv):
-        (scores, *_), (idx, *_) = self.knn.kneighbors([fv])
+        scores, idx = _nearest(self.knn, [fv])
         return idx, scores
 
     _state_attrs = ("keys_array", "tfidf", "knn")
@@ -280,17 +310,29 @@ class TfidfKnnSearcher(SearchStoreMixin, TfidfKnnFitMixin):
             setattr(self, attr, d[attr])
 
 
+# The default ``tfidf`` of the searchers below, which stands for grub's own tokenizer
+_DFLT_TOKENS = r"\w"
+
+
 @dataclass
 class TextFilesSearcherBase(TfidfKnnSearcher):
+    """``tfidf`` is a vectorizer, or the pattern (string or compiled) of a token."""
+
     search_store: str | Mapping = field(default_factory=DfltSearchStore)
-    tfidf: TfidfVectorizer | str = r"\w"
+    tfidf: TfidfVectorizer | str = _DFLT_TOKENS
 
     def __post_init__(self):
         if isinstance(self.search_store, str):
             self.search_store = LocalTextStore(self.search_store)
-        if isinstance(self.tfidf, (str, re.Pattern)):
-            pattern_string = str(self.tfidf)
-            self.tfidf = TfidfVectorizer(token_pattern=pattern_string)
+        self._ensure_vectorizer()
+
+    def _ensure_vectorizer(self):
+        if isinstance(self.tfidf, str) and self.tfidf == _DFLT_TOKENS:
+            self.tfidf = _tfidf_vectorizer()
+        elif isinstance(self.tfidf, str):
+            self.tfidf = TfidfVectorizer(token_pattern=self.tfidf)
+        elif isinstance(self.tfidf, re.Pattern):
+            self.tfidf = _tfidf_vectorizer(self.tfidf.findall)
 
 
 @dataclass
@@ -299,9 +341,7 @@ class CodeSearcherBase(TextFilesSearcherBase):
 
     def __post_init__(self):
         self.search_store = get_py_files_store(self.search_store)
-        if isinstance(self.tfidf, str) and self.tfidf == r"\w":
-            # TODO: Antipattern. Replacing '\w' with a pattern object specific to python code.
-            self.tfidf = TfidfVectorizer(token_pattern=str(camelcase_p))
+        self._ensure_vectorizer()
 
 
 def iterate_values_and_accumulate_non_error_keys(

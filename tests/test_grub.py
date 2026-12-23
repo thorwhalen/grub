@@ -1,5 +1,6 @@
 """Tests for grub's modern search API."""
 
+import re
 import numpy as np
 import pytest
 
@@ -292,3 +293,71 @@ def test_legacy_grubber_still_works():
     store = {f"d{i}": f"document number {i} about topic {i}" for i in range(5)}
     searcher = grubber(store, n=3)
     assert len(searcher("topic 2")) == 3
+
+
+# -- code: names, modules, small stores --------------------------------------
+
+CODE = {
+    "camel": "def getUserName(): pass",
+    "snake": "def set_file_path(): pass",
+    "other": "import os",
+}
+
+
+def test_words_inside_camel_case_names_are_found():
+    for query in ("user name", "userName", "user_name"):
+        results = grub.grub(CODE, query)
+        assert results.keys[0] == "camel" and results.scores[0] > 0, query
+
+
+def test_a_tokenizer_of_your_own_still_gets_lower_case_text():
+    results = grub.grub({"a": "Alpha", "b": "Beta"}, "ALPHA", tokenizer=str.split)
+    assert results.keys[0] == "a" and results.scores[0] > 0
+
+
+def test_a_module_of_one_file_is_that_file():
+    import json
+    import json.decoder
+
+    from grub import CodeSearcher
+
+    assert list(to_store(json.decoder)) == ["decoder.py"]
+    assert "class JSONDecoder" in to_store(json.decoder)["decoder.py"]
+    assert {"decoder.py", "encoder.py"} <= set(to_store(json))
+    assert list(CodeSearcher(json.decoder)("decode")) == ["decoder.py"]
+
+
+@pytest.mark.parametrize("name", ["SearchStore", "TextFilesSearcher", "CodeSearcher"])
+def test_legacy_searchers_split_names_into_words(name):
+    searcher = getattr(grub, name)(CODE)
+    assert searcher("user name")[0] == "camel"
+    assert searcher("filePath")[0] == "snake"
+
+
+def test_legacy_grub_function_searches_by_word():
+    from grub import base
+
+    assert base.grub(CODE, "file path", n=1)[0] == "snake"
+
+
+@pytest.mark.parametrize("pattern", [r"[a-z]+", re.compile(r"[a-z]+")])
+def test_legacy_searchers_take_a_token_pattern(pattern):
+    from grub import TextFilesSearcher
+
+    searcher = TextFilesSearcher(CODE, tfidf=pattern)
+    assert searcher("import")[0] == "other"
+    assert "getusername" in searcher.tfidf.vocabulary_
+
+
+@pytest.mark.parametrize("name", ["SearchStore", "TextFilesSearcher", "CodeSearcher"])
+def test_legacy_searchers_return_what_a_small_store_holds(name):
+    searcher = getattr(grub, name)(CODE)
+    assert searcher.n_neighbors == 10
+    assert sorted(searcher("path")) == sorted(CODE)
+
+
+def test_a_restored_search_store_returns_what_a_small_store_holds():
+    import pickle
+
+    searcher = pickle.loads(pickle.dumps(grub.SearchStore(CODE)))
+    assert sorted(searcher("path")) == sorted(CODE)
