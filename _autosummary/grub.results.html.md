@@ -24,7 +24,7 @@ A single hit.
   * **score** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – relevance in `[0, 1]` (higher is better).
   * **snippet** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – a short excerpt showing why the document matched.
 
-### *class* grub.results.SearchResults(results=(), , query=None)
+### *class* grub.results.SearchResults(results=(), `*`, query=None)
 
 Bases: [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
@@ -65,7 +65,7 @@ Just the keys, ranked best-first.
 
 Just the scores, ranked best-first.
 
-#### show(, snippets=True)
+#### show(`*`, snippets=True)
 
 A human-readable, multi-line rendering of the results.
 

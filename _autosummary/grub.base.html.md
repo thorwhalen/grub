@@ -4,12 +4,12 @@ Base functionality
 
 ### Functions
 
-| [`camelcase_and_underscore_tokenizer`](#grub.base.camelcase_and_underscore_tokenizer)(string)   |                                                             |
-|-----------------------------------------------------------------------------------------------|-------------------------------------------------------------|
-| `get_py_files_store`(spec)                                                                    |                                                             |
-| `grub`(search_store, query[, n])                                                              |                                                             |
-| [`grubber`](#grub.base.grubber)(search_store[, n])                   | Computes a TF-IDF model and a KNN model for a search store. |
-| `iterate_values_and_accumulate_non_error_keys`(...)                                           |                                                             |
+| [`camelcase_and_underscore_tokenizer`](#grub.base.camelcase_and_underscore_tokenizer)(string)   |                                                                         |
+|-----------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| [`get_py_files_store`](#grub.base.get_py_files_store)(spec)                     | The `.py` files of a package, of a folder, or the one file of a module. |
+| `grub`(search_store, query[, n])                                                              |                                                                         |
+| [`grubber`](#grub.base.grubber)(search_store[, n])                   | Computes a TF-IDF model and a KNN model for a search store.             |
+| `iterate_values_and_accumulate_non_error_keys`(...)                                           |                                                                         |
 
 ### Classes
 
@@ -21,7 +21,7 @@ Base functionality
 | [`SearchStoreMixin`](#grub.base.SearchStoreMixin)()                                |                                                                                           |
 | [`StoreMixin`](#grub.base.StoreMixin)()                                      |                                                                                           |
 | [`TextFilesSearcher`](#grub.base.TextFilesSearcher)([search_store, tfidf, knn])     | Fittable Text searcher with fitters                                                       |
-| [`TextFilesSearcherBase`](#grub.base.TextFilesSearcherBase)([search_store, tfidf, knn]) |                                                                                           |
+| [`TextFilesSearcherBase`](#grub.base.TextFilesSearcherBase)([search_store, tfidf, knn]) | `tfidf` is a vectorizer, or the pattern (string or compiled) of a token.                  |
 | `TfidfKnnFitMixin`()                                                                               |                                                                                           |
 | [`TfidfKnnSearcher`](#grub.base.TfidfKnnSearcher)([search_store, tfidf, knn])      |                                                                                           |
 
@@ -88,6 +88,8 @@ Fittable Text searcher with fitters
 
 Bases: [`TfidfKnnSearcher`](#grub.base.TfidfKnnSearcher)
 
+`tfidf` is a vectorizer, or the pattern (string or compiled) of a token.
+
 ### *class* grub.base.TfidfKnnSearcher(search_store=DfltSearchStore(), tfidf=TfidfVectorizer(), knn=<factory>)
 
 Bases: [`SearchStoreMixin`](#grub.base.SearchStoreMixin), `TfidfKnnFitMixin`
@@ -101,6 +103,20 @@ The feature vectors for the search_store
 ```pycon
 >>> print(*camelcase_and_underscore_tokenizer('thereIsSomething i_wanted toShow'))
 there is something i wanted to show
+```
+
+### grub.base.get_py_files_store(spec)
+
+The `.py` files of a package, of a folder, or the one file of a module.
+
+Keys are file paths relative to the folder.
+
+```pycon
+>>> import grub, grub.util
+>>> list(get_py_files_store(grub.util))
+['util.py']
+>>> {'base.py', 'util.py'} <= set(get_py_files_store(grub))
+True
 ```
 
 ### grub.base.grubber(search_store, n=10)

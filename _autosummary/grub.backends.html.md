@@ -60,7 +60,7 @@ A weighted blend of lexical (TF-IDF) and semantic search.
 `alpha` is the lexical weight: `1.0` is pure TF-IDF, `0.0` is
 pure semantic, `0.5` (default) gives an even mix.
 
-### *class* grub.backends.SemanticBackend(, embed=None, model='all-MiniLM-L6-v2')
+### *class* grub.backends.SemanticBackend(`*`, embed=None, model='all-MiniLM-L6-v2')
 
 Bases: [`Backend`](#grub.backends.Backend)
 

@@ -23,7 +23,7 @@ there when you want to be explicit.
 | [`chunk_store`](#grub.sources.chunk_store)(store, \*[, size, overlap])              | Chunk every value of `store`; keys become `"{key}#{n}"`.             |
 | [`html_to_text`](#grub.sources.html_to_text)(html)                                   | Strip HTML tags, returning visible text only.                        |
 
-### grub.sources.chunk_store(store, , size=1500, overlap=200)
+### grub.sources.chunk_store(store, `*`, size=1500, overlap=200)
 
 Chunk every value of `store`; keys become `"{key}#{n}"`.
 
@@ -35,7 +35,7 @@ Chunk every value of `store`; keys become `"{key}#{n}"`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### grub.sources.chunk_text(text, , size=1500, overlap=200)
+### grub.sources.chunk_text(text, `*`, size=1500, overlap=200)
 
 Split `text` into overlapping character windows.
 
@@ -52,7 +52,7 @@ passage instead of a whole file.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### grub.sources.from_dir(directory, , recursive=True, extensions=None, encoding='utf-8', max_bytes=1000000, skip_dirs=frozenset({'.eggs', '.git', '.hg', '.idea', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.svn', '.venv', '.vscode', '_\_pycache_\_', 'build', 'dist', 'node_modules', 'venv'}))
+### grub.sources.from_dir(directory, `*`, recursive=True, extensions=None, encoding='utf-8', max_bytes=1000000, skip_dirs=frozenset({'.eggs', '.git', '.hg', '.idea', '.mypy_cache', '.pytest_cache', '.ruff_cache', '.svn', '.venv', '.vscode', '_\_pycache_\_', 'build', 'dist', 'node_modules', 'venv'}))
 
 Every decodable text file under `directory`, keyed by relative path.
 
@@ -62,7 +62,7 @@ Binary files, oversized files, and noise directories (`.git`,
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### grub.sources.from_files(paths, , encoding='utf-8')
+### grub.sources.from_files(paths, `*`, encoding='utf-8')
 
 Read the given files into a `{name: content}` dict.
 
@@ -90,7 +90,7 @@ Enumerate strings into a `{index: string}` dict.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### grub.sources.from_urls(urls, , encoding='utf-8', timeout=30.0)
+### grub.sources.from_urls(urls, `*`, encoding='utf-8', timeout=30.0)
 
 Fetch URLs and return `{url: text}` with HTML stripped to text.
 
@@ -113,7 +113,7 @@ Strip HTML tags, returning visible text only.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### grub.sources.to_store(source, , recursive=True, extensions=None, chunk=None, encoding='utf-8', max_bytes=1000000)
+### grub.sources.to_store(source, `*`, recursive=True, extensions=None, chunk=None, encoding='utf-8', max_bytes=1000000)
 
 Coerce `source` into a `Mapping[str, str]` ready to be searched.
 

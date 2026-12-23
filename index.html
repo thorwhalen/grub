@@ -275,7 +275,7 @@
 <section id="the-ai-first-way-start-here">
 <h2>The AI-first way (start here)<a class="headerlink" href="#the-ai-first-way-start-here" title="Link to this heading">¶</a></h2>
 <p>You probably shouldn’t be calling <code class="docutils literal notranslate"><span class="pre">grub</span></code> yourself at all.</p>
-<p>grub ships with <strong>agent skills</strong> — instruction files that teach an AI coding agent (Claude Code, Cursor, and friends) how to drive grub on your behalf. The skills live in <a class="reference internal" href="#.claude/skills/"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">.claude/skills/</span></code></span></a>:</p>
+<p>grub ships with <strong>agent skills</strong> — instruction files that teach an AI coding agent (Claude Code, Cursor, and friends) how to drive grub on your behalf. The skills live in <a class="reference external" href="https://github.com/thorwhalen/grub/tree/HEAD/.claude/skills"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">.claude/skills/</span></code></span></a>:</p>
 <div class="table-wrapper colwidths-auto docutils container">
 <table class="docutils align-default">
 <thead>
@@ -326,7 +326,7 @@ about authentication.”</p>
 </section>
 <hr class="docutils" />
 <section id="for-the-dinosaurs-who-want-to-operate-with-code-directly">
-<span id="for-the-dinosaurs-who-want-to-operate-with-code-directly-"></span><h2>For the dinosaurs who want to operate with code directly 🦖<a class="headerlink" href="#for-the-dinosaurs-who-want-to-operate-with-code-directly" title="Link to this heading">¶</a></h2>
+<h2>For the dinosaurs who want to operate with code directly 🦖<a class="headerlink" href="#for-the-dinosaurs-who-want-to-operate-with-code-directly" title="Link to this heading">¶</a></h2>
 <p>No judgment. Sometimes you <em>are</em> the agent, and a REPL is the fastest path. The Python API is built to be a pleasure to use directly.</p>
 <section id="one-function-does-it-all">
 <h3>One function does it all<a class="headerlink" href="#one-function-does-it-all" title="Link to this heading">¶</a></h3>
@@ -340,7 +340,7 @@ about authentication.”</p>
 <p><code class="docutils literal notranslate"><span class="pre">grub()</span></code> figures out what you handed it:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">grub</span><span class="p">(</span><span class="s2">"./docs"</span><span class="p">)</span>  <span class="c1"># a folder of files</span>
 <span class="n">grub</span><span class="p">(</span><span class="s2">"src/**/*.py"</span><span class="p">)</span>  <span class="c1"># a glob</span>
-<span class="n">grub</span><span class="p">(</span><span class="n">some_module</span><span class="p">)</span>  <span class="c1"># a Python package's source</span>
+<span class="n">grub</span><span class="p">(</span><span class="n">some_module</span><span class="p">)</span>  <span class="c1"># a Python package's source, or a module's one file</span>
 <span class="n">grub</span><span class="p">(</span><span class="s2">"https://example.com/guide"</span><span class="p">)</span>  <span class="c1"># a web page (HTML stripped to text)</span>
 <span class="n">grub</span><span class="p">({</span><span class="s2">"intro"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">,</span> <span class="s2">"faq"</span><span class="p">:</span> <span class="s2">"..."</span><span class="p">})</span>  <span class="c1"># a dict of documents</span>
 <span class="n">grub</span><span class="p">([</span><span class="s2">"first doc"</span><span class="p">,</span> <span class="s2">"second doc"</span><span class="p">])</span>  <span class="c1"># a list of strings</span>
@@ -424,7 +424,7 @@ grub<span class="w"> </span>./docs<span class="w">                              
 <li><p>A <strong>backend</strong> (TF-IDF, embeddings, or a hybrid) scores every document against your query.</p></li>
 <li><p>Results come back ranked, scored, and annotated with snippets.</p></li>
 </ol>
-<p>Every stage is swappable — see the <code class="docutils literal notranslate"><span class="pre">grub-extend</span></code> skill or <a class="reference internal" href="#grub/backends.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">grub/backends.py</span></code></span></a>. That’s the whole trick: simple things stay simple, powerful things stay possible.</p>
+<p>Every stage is swappable — see the <code class="docutils literal notranslate"><span class="pre">grub-extend</span></code> skill or <a class="reference external" href="https://github.com/thorwhalen/grub/blob/HEAD/grub/backends.py"><span class="xref myst"><code class="docutils literal notranslate"><span class="pre">grub/backends.py</span></code></span></a>. That’s the whole trick: simple things stay simple, powerful things stay possible.</p>
 </section>
 <section id="install">
 <h2>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h2>
@@ -442,7 +442,7 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'grub
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-11-23 02:40 UTC from <a href="https://github.com/thorwhalen/grub/commit/617ca63f29a84af806776f5a3f5d35f8a1d3e0e9">617ca63</a> (master) · grub 0.1.11 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-23 21:43 UTC from <a href="https://github.com/thorwhalen/grub/commit/fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0">fc9047d</a> (master) · grub 0.1.12 · <a href="about-this-build.html">about this build</a></p>
         </article>
       </div>
       <footer>
@@ -512,7 +512,7 @@ pip<span class="w"> </span>install<span class="w"> </span><span class="s1">'grub
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=932d0dab"></script>
+</div><script src="_static/documentation_options.js?v=b39c9740"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

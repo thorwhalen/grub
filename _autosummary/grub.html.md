@@ -79,7 +79,7 @@ A single hit.
   * **score** ([`float`](https://docs.python.org/3/builtins/functions.html#float)) – relevance in `[0, 1]` (higher is better).
   * **snippet** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – a short excerpt showing why the document matched.
 
-### *class* grub.SearchResults(results=(), , query=None)
+### *class* grub.SearchResults(results=(), `*`, query=None)
 
 Bases: [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
@@ -120,7 +120,7 @@ Just the keys, ranked best-first.
 
 Just the scores, ranked best-first.
 
-#### show(, snippets=True)
+#### show(`*`, snippets=True)
 
 A human-readable, multi-line rendering of the results.
 
@@ -230,7 +230,7 @@ Return the [`SearchResults`](grub.results.html.md#grub.results.SearchResults) fo
 * **Return type:**
   [`SearchResults`](grub.results.html.md#grub.results.SearchResults)
 
-### *class* grub.SemanticBackend(, embed=None, model='all-MiniLM-L6-v2')
+### *class* grub.SemanticBackend(`*`, embed=None, model='all-MiniLM-L6-v2')
 
 Bases: [`Backend`](grub.backends.html.md#grub.backends.Backend)
 
@@ -274,7 +274,7 @@ The feature vectors for the search_store
 there is something i wanted to show
 ```
 
-### grub.chunk_store(store, , size=1500, overlap=200)
+### grub.chunk_store(store, `*`, size=1500, overlap=200)
 
 Chunk every value of `store`; keys become `"{key}#{n}"`.
 
@@ -286,7 +286,7 @@ Chunk every value of `store`; keys become `"{key}#{n}"`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### grub.chunk_text(text, , size=1500, overlap=200)
+### grub.chunk_text(text, `*`, size=1500, overlap=200)
 
 Split `text` into overlapping character windows.
 
@@ -303,7 +303,7 @@ passage instead of a whole file.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### grub.grub(source, query=None, , method='tfidf', n=10, \*\*kwargs)
+### grub.grub(source, query=None, `*`, method='tfidf', n=10, \*\*kwargs)
 
 Search *anything*, in one line.
 
@@ -372,7 +372,7 @@ Build a backend by name: `'tfidf'`, `'semantic'`, or `'hybrid'`.
 * **Return type:**
   [`Backend`](grub.backends.html.md#grub.backends.Backend)
 
-### grub.search(source, query, , method='tfidf', n=10, \*\*kwargs)
+### grub.search(source, query, `*`, method='tfidf', n=10, \*\*kwargs)
 
 Search `source` for `query` – a query-first alias of [`grub()`](#module-grub).
 
@@ -404,7 +404,7 @@ Search the documented attributes of a python object
 ['search_documented_attributes', 'DocTestFinder', 'doctest_finder']
 ```
 
-### grub.to_store(source, , recursive=True, extensions=None, chunk=None, encoding='utf-8', max_bytes=1000000)
+### grub.to_store(source, `*`, recursive=True, extensions=None, chunk=None, encoding='utf-8', max_bytes=1000000)
 
 Coerce `source` into a `Mapping[str, str]` ready to be searched.
 

@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-23T02:40:43Z",
+  "built_at": "2026-12-23T21:43:04Z",
   "package": {
     "name": "grub",
-    "version": "0.1.11",
+    "version": "0.1.12",
     "display_name": "grub",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "617ca63f29a84af806776f5a3f5d35f8a1d3e0e9",
-    "short_commit": "617ca63",
+    "commit": "fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0",
+    "short_commit": "fc9047d",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/grub",
-    "commit_url": "https://github.com/thorwhalen/grub/commit/617ca63f29a84af806776f5a3f5d35f8a1d3e0e9",
+    "commit_url": "https://github.com/thorwhalen/grub/commit/fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/grub",
-    "sha": "617ca63f29a84af806776f5a3f5d35f8a1d3e0e9",
+    "sha": "fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "45101349801",
-    "run_url": "https://github.com/thorwhalen/grub/actions/runs/45101349801",
+    "run_id": "51444649164",
+    "run_url": "https://github.com/thorwhalen/grub/actions/runs/51444649164",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.23",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -56,20 +56,20 @@
   },
   "site": {
     "modules_documented": 10,
-    "objects_documented": 89
+    "objects_documented": 90
   },
   "pypi": {
     "checked": true,
-    "latest": "0.1.12",
+    "latest": "0.1.13",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/grub && cd grub\ngit checkout 617ca63f29a84af806776f5a3f5d35f8a1d3e0e9\npip install \"epythet==0.2.23\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/grub && cd grub\ngit checkout fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.1.11) is behind the latest release on PyPI (0.1.12): `pip install grub` gives newer code than these docs describe."
+      "The documented version (0.1.12) is behind the latest release on PyPI (0.1.13): `pip install grub` gives newer code than these docs describe."
     ]
   }
 }

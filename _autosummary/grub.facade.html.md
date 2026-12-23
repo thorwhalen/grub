@@ -12,7 +12,7 @@ API most people ever need.
 |-----------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------|
 | [`search`](#grub.facade.search)(source, query, \*[, method, n]) | Search `source` for `query` -- a query-first alias of [`grub()`](grub.html.md#module-grub). |
 
-### grub.facade.grub(source, query=None, , method='tfidf', n=10, \*\*kwargs)
+### grub.facade.grub(source, query=None, `*`, method='tfidf', n=10, \*\*kwargs)
 
 Search *anything*, in one line.
 
@@ -51,7 +51,7 @@ Called with a `query` too, it searches immediately and returns the
   * **kwargs** – forwarded to [`Searcher`](grub.searcher.html.md#grub.searcher.Searcher)
     (e.g. `chunk=1500`, `extensions=['.py']`, `embed=...`).
 
-### grub.facade.search(source, query, , method='tfidf', n=10, \*\*kwargs)
+### grub.facade.search(source, query, `*`, method='tfidf', n=10, \*\*kwargs)
 
 Search `source` for `query` – a query-first alias of [`grub()`](grub.html.md#module-grub).
 

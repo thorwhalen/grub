@@ -5,19 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-23 02:40 UTC** from commit <a href="https://github.com/thorwhalen/grub/commit/617ca63f29a84af806776f5a3f5d35f8a1d3e0e9"><code>617ca63</code></a> on branch <code>master</code>, for **grub 0.1.11** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 21:43 UTC** from commit <a href="https://github.com/thorwhalen/grub/commit/fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0"><code>fc9047d</code></a> on branch <code>master</code>, for **grub 0.1.12** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.1.11) is behind the latest release on PyPI (0.1.12): `pip install grub` gives newer code than these docs describe.
+- The documented version (0.1.12) is behind the latest release on PyPI (0.1.13): `pip install grub` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/grub/commit/617ca63f29a84af806776f5a3f5d35f8a1d3e0e9"><code>617ca63f29a84af806776f5a3f5d35f8a1d3e0e9</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/grub/commit/fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0"><code>fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,15 +28,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/grub</code> |
-| Run | <a href="https://github.com/thorwhalen/grub/actions/runs/45101349801">45101349801</a> |
+| Run | <a href="https://github.com/thorwhalen/grub/actions/runs/51444649164">51444649164</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>617ca63f29a84af806776f5a3f5d35f8a1d3e0e9</code> (in the history of the built commit) |
+| Event commit | <code>fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.23 |
+| epythet | 0.2.32 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +55,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/grub/0.1.12/">0.1.12</a>, newer than the documented version (0.1.11).
+Latest release: <a href="https://pypi.org/project/grub/0.1.13/">0.1.13</a>, newer than the documented version (0.1.12).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/grub && cd grub
-git checkout 617ca63f29a84af806776f5a3f5d35f8a1d3e0e9
-pip install "epythet==0.2.23"
+git checkout fc9047d807a68c8ad4e7bc4b3c5fe9e41b7979b0
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

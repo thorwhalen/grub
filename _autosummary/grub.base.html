@@ -267,8 +267,8 @@
 <tr class="row-odd"><td><p><a class="reference internal" href="#grub.base.camelcase_and_underscore_tokenizer" title="grub.base.camelcase_and_underscore_tokenizer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">camelcase_and_underscore_tokenizer</span></code></a>(string)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_py_files_store</span></code>(spec)</p></td>
-<td><p></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#grub.base.get_py_files_store" title="grub.base.get_py_files_store"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_py_files_store</span></code></a>(spec)</p></td>
+<td><p>The <code class="docutils literal notranslate"><span class="pre">.py</span></code> files of a package, of a folder, or the one file of a module.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">grub</span></code>(search_store, query[, n])</p></td>
 <td><p></p></td>
@@ -308,7 +308,7 @@
 <td><p>Fittable Text searcher with fitters</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#grub.base.TextFilesSearcherBase" title="grub.base.TextFilesSearcherBase"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TextFilesSearcherBase</span></code></a>([search_store, tfidf, knn])</p></td>
-<td><p></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tfidf</span></code> is a vectorizer, or the pattern (string or compiled) of a token.</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">TfidfKnnFitMixin</span></code>()</p></td>
 <td><p></p></td>
@@ -397,6 +397,7 @@ For testing purposes though, we’ll use a <code class="docutils literal notrans
 <dt class="sig sig-object py" id="grub.base.TextFilesSearcherBase">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">grub.base.</span></span><span class="sig-name descname"><span class="pre">TextFilesSearcherBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">search_store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DfltSearchStore()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tfidf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'\\w'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">knn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/grub/base.html#TextFilesSearcherBase"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#grub.base.TextFilesSearcherBase" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <a class="reference internal" href="#grub.base.TfidfKnnSearcher" title="grub.base.TfidfKnnSearcher"><code class="xref py py-class docutils literal notranslate"><span class="pre">TfidfKnnSearcher</span></code></a></p>
+<p><code class="docutils literal notranslate"><span class="pre">tfidf</span></code> is a vectorizer, or the pattern (string or compiled) of a token.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -420,6 +421,20 @@ For testing purposes though, we’ll use a <code class="docutils literal notrans
 <span class="sig-prename descclassname"><span class="pre">grub.base.</span></span><span class="sig-name descname"><span class="pre">camelcase_and_underscore_tokenizer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">string</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/grub/base.html#camelcase_and_underscore_tokenizer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#grub.base.camelcase_and_underscore_tokenizer" title="Link to this definition">¶</a></dt>
 <dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="o">*</span><span class="n">camelcase_and_underscore_tokenizer</span><span class="p">(</span><span class="s1">'thereIsSomething i_wanted toShow'</span><span class="p">))</span>
 <span class="go">there is something i wanted to show</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="grub.base.get_py_files_store">
+<span class="sig-prename descclassname"><span class="pre">grub.base.</span></span><span class="sig-name descname"><span class="pre">get_py_files_store</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/grub/base.html#get_py_files_store"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#grub.base.get_py_files_store" title="Link to this definition">¶</a></dt>
+<dd><p>The <code class="docutils literal notranslate"><span class="pre">.py</span></code> files of a package, of a folder, or the one file of a module.</p>
+<p>Keys are file paths relative to the folder.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">grub</span><span class="o">,</span><span class="w"> </span><span class="nn">grub.util</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">list</span><span class="p">(</span><span class="n">get_py_files_store</span><span class="p">(</span><span class="n">grub</span><span class="o">.</span><span class="n">util</span><span class="p">))</span>
+<span class="go">['util.py']</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="p">{</span><span class="s1">'base.py'</span><span class="p">,</span> <span class="s1">'util.py'</span><span class="p">}</span> <span class="o">&lt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">get_py_files_store</span><span class="p">(</span><span class="n">grub</span><span class="p">))</span>
+<span class="go">True</span>
 </pre></div>
 </div>
 </dd></dl>
@@ -499,6 +514,7 @@ For testing purposes though, we’ll use a <code class="docutils literal notrans
 </ul>
 </li>
 <li><a class="reference internal" href="#grub.base.camelcase_and_underscore_tokenizer"><code class="docutils literal notranslate"><span class="pre">camelcase_and_underscore_tokenizer()</span></code></a></li>
+<li><a class="reference internal" href="#grub.base.get_py_files_store"><code class="docutils literal notranslate"><span class="pre">get_py_files_store()</span></code></a></li>
 <li><a class="reference internal" href="#grub.base.grubber"><code class="docutils literal notranslate"><span class="pre">grubber()</span></code></a></li>
 </ul>
 </li>
@@ -511,7 +527,7 @@ For testing purposes though, we’ll use a <code class="docutils literal notrans
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=932d0dab"></script>
+</div><script src="../_static/documentation_options.js?v=b39c9740"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
